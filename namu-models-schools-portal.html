@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Namu Models Schools — Academic Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-900:#122A22;
+    --green-800:#1B4332;
+    --green-700:#245039;
+    --gold-500:#C89B3C;
+    --gold-300:#E4C878;
+    --ivory-50:#F7F4EC;
+    --ivory-100:#EFEADA;
+    --ink-900:#1F2421;
+    --ink-600:#4B564D;
+    --line:#D8CFB4;
+    --red-600:#9A3B2E;
+    --radius:10px;
+    --shadow: 0 1px 2px rgba(18,42,34,0.06), 0 8px 24px -12px rgba(18,42,34,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ivory-50);
+    color:var(--ink-900);
+    font-family:'IBM Plex Sans',sans-serif;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+
+  /* ===== Layout shell ===== */
+  #app{display:flex; min-height:100vh;}
+  #sidebar{
+    width:236px; flex-shrink:0;
+    background:var(--green-900);
+    color:var(--ivory-100);
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh;
+  }
+  #sidebar .brand{
+    padding:22px 20px 16px;
+    border-bottom:1px solid rgba(228,200,120,0.18);
+  }
+  #sidebar .seal{
+    width:44px;height:44px;border-radius:50%;
+    border:2px solid var(--gold-500);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif; font-weight:700; font-size:15px;
+    color:var(--gold-300);
+    margin-bottom:10px;
+    position:relative;
+  }
+  #sidebar .seal::before{
+    content:'';
+    position:absolute; inset:-6px;
+    border-radius:50%;
+    border:1px dashed rgba(200,155,60,0.5);
+  }
+  #sidebar .brand-name{font-family:'Fraunces',serif; font-size:16.5px; font-weight:600; line-height:1.25; color:#fff;}
+  #sidebar .brand-sub{font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--gold-300); margin-top:4px;}
+  nav.navlist{padding:14px 10px; flex:1; overflow-y:auto;}
+  nav.navlist .navgroup-label{
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.12em;
+    color:rgba(228,234,229,0.45); padding:14px 10px 6px;
+  }
+  nav.navlist button.navitem{
+    display:flex; align-items:center; gap:10px;
+    width:100%; text-align:left; background:none; border:none;
+    color:rgba(247,244,236,0.82); padding:9px 10px; border-radius:8px;
+    font-size:13.5px; font-family:'IBM Plex Sans',sans-serif; cursor:pointer;
+    margin-bottom:2px;
+  }
+  nav.navlist button.navitem:hover{background:rgba(255,255,255,0.06);}
+  nav.navlist button.navitem.active{background:var(--gold-500); color:var(--green-900); font-weight:600;}
+  #sidebar .foot{padding:14px 18px; border-top:1px solid rgba(228,200,120,0.15); font-size:11px; color:rgba(228,234,229,0.5);}
+  #sidebar .foot .dot{width:7px;height:7px;border-radius:50%; display:inline-block; margin-right:6px;}
+
+  #main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  #topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+  #topbar h2{margin:0; font-size:19px; font-weight:600;}
+  #topbar .sub{font-size:12.5px; color:var(--ink-600); margin-top:2px;}
+  .content{padding:24px 28px 60px; max-width:1180px;}
+
+  /* ===== Reusable bits ===== */
+  .card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+  .card-pad{padding:20px 22px;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:9px 16px; border-radius:7px; border:1px solid transparent;
+    font-family:'IBM Plex Sans',sans-serif; font-size:13.5px; font-weight:600;
+    cursor:pointer; transition:filter .12s ease;
+  }
+  .btn-primary{background:var(--green-800); color:#fff;}
+  .btn-primary:hover{filter:brightness(1.1);}
+  .btn-gold{background:var(--gold-500); color:var(--green-900);}
+  .btn-gold:hover{filter:brightness(1.06);}
+  .btn-outline{background:#fff; color:var(--green-800); border-color:var(--green-800);}
+  .btn-outline:hover{background:var(--ivory-100);}
+  .btn-danger{background:#fff; color:var(--red-600); border-color:var(--red-600);}
+  .btn-danger:hover{background:#FBEFEC;}
+  .btn-sm{padding:6px 11px; font-size:12.5px;}
+  .btn:disabled{opacity:0.5; cursor:not-allowed;}
+
+  input[type=text], input[type=number], input[type=password], input[type=tel], select, textarea{
+    font-family:'IBM Plex Sans',sans-serif; font-size:13.5px;
+    padding:8px 10px; border:1px solid var(--line); border-radius:6px;
+    background:#fff; color:var(--ink-900); width:100%;
+  }
+  input:focus, select:focus, textarea:focus, button:focus-visible{
+    outline:2px solid var(--gold-500); outline-offset:1px;
+  }
+  label{font-size:12px; font-weight:600; color:var(--ink-600); display:block; margin-bottom:4px; text-transform:uppercase; letter-spacing:0.04em;}
+  .field{margin-bottom:12px;}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .grid-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;}
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  thead th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--ink-600); padding:8px 10px; border-bottom:2px solid var(--green-800);
+    background:var(--ivory-100);
+  }
+  tbody td{padding:8px 10px; border-bottom:1px solid var(--line);}
+  tbody tr:hover{background:#FBF9F2;}
+  table input[type=number]{width:64px; text-align:center; padding:5px 4px;}
+
+  .badge{display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600;}
+  .badge-green{background:#E4EEE7; color:var(--green-800);}
+  .badge-gold{background:#FBF1DC; color:#8A6A1F;}
+  .badge-red{background:#F8E3DF; color:var(--red-600);}
+
+  .empty{
+    text-align:center; padding:50px 20px; color:var(--ink-600);
+  }
+  .empty .seal-lg{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold-500); margin:0 auto 14px; display:flex;align-items:center;justify-content:center; font-family:'Fraunces',serif; font-weight:700; color:var(--gold-500);}
+
+  .toast{
+    position:fixed; bottom:22px; right:22px; background:var(--green-900); color:#fff;
+    padding:11px 18px; border-radius:8px; font-size:13.5px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:8px; z-index:200; max-width:320px;
+  }
+  .toast.err{background:var(--red-600);}
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(18,42,34,0.45); display:flex; align-items:center; justify-content:center; z-index:150; padding:20px;
+  }
+  .modal{background:#fff; border-radius:12px; max-width:480px; width:100%; max-height:88vh; overflow-y:auto; box-shadow:var(--shadow);}
+  .modal-head{padding:18px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;}
+  .modal-body{padding:20px 22px;}
+  .modal-foot{padding:16px 22px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:10px;}
+  .x-close{background:none; border:none; font-size:20px; cursor:pointer; color:var(--ink-600); line-height:1;}
+
+  .section-tabs{display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap;}
+  .section-tab{
+    padding:8px 15px; border-radius:20px; border:1px solid var(--line); background:#fff;
+    font-size:13px; font-weight:600; color:var(--ink-600); cursor:pointer;
+  }
+  .section-tab.active{background:var(--green-800); color:#fff; border-color:var(--green-800);}
+
+  .class-chip{
+    padding:10px 14px; border:1px solid var(--line); border-radius:9px; background:#fff;
+    cursor:pointer; text-align:left;
+  }
+  .class-chip:hover{border-color:var(--gold-500);}
+  .class-chip.active{border-color:var(--green-800); background:var(--ivory-100);}
+  .class-chip .cname{font-family:'Fraunces',serif; font-weight:600; font-size:15px;}
+  .class-chip .ccount{font-size:11.5px; color:var(--ink-600);}
+  .chip-row{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-bottom:20px;}
+
+  .subject-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--ivory-100); border:1px solid var(--line); border-radius:20px;
+    padding:6px 12px; font-size:12.5px; margin:3px;
+  }
+  .subject-pill button{background:none; border:none; cursor:pointer; color:var(--red-600); font-size:13px; padding:0;}
+
+  /* Report sheet / print styles */
+  .report-sheet{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:0; overflow:hidden;}
+  .rs-head{
+    background:linear-gradient(135deg,var(--green-900),var(--green-800));
+    color:#fff; padding:26px 30px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .rs-head .seal{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold-500); display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;color:var(--gold-300);font-size:18px;}
+  .rs-head h1{margin:0 0 3px; font-size:20px;}
+  .rs-head .rs-sub{font-size:12px; color:var(--gold-300); letter-spacing:0.06em; text-transform:uppercase;}
+  .rs-body{padding:24px 30px;}
+  .rs-meta{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:20px; padding-bottom:18px; border-bottom:1px solid var(--line);}
+  .rs-meta div span{display:block; font-size:10.5px; text-transform:uppercase; color:var(--ink-600); letter-spacing:0.05em; margin-bottom:2px;}
+  .rs-meta div b{font-family:'Fraunces',serif; font-size:15px;}
+  .rs-foot{display:flex; justify-content:space-between; margin-top:22px; padding-top:16px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--ink-600);}
+  .grade-key{display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--ink-600); margin-top:16px;}
+
+  @media print{
+    #sidebar,#topbar,.no-print{display:none !important;}
+    #main .content{padding:0; max-width:none;}
+    body{background:#fff;}
+    .report-sheet{border:none; box-shadow:none;}
+  }
+  @media (max-width:860px){
+    #sidebar{position:fixed; left:-236px; z-index:180; transition:left .18s ease; box-shadow:var(--shadow);}
+    #sidebar.open{left:0;}
+    .content{padding:18px 14px 50px;}
+    .grid-2,.grid-3{grid-template-columns:1fr;}
+    #topbar{padding:14px 16px;}
+    .rs-meta{grid-template-columns:1fr 1fr;}
+  }
+  .hamburger{display:none; background:none; border:none; font-size:20px; cursor:pointer; color:var(--green-800);}
+  @media (max-width:860px){.hamburger{display:block;}}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,0.4); border-top-color:#fff; animation:spin 0.7s linear infinite; display:inline-block;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="seal">NMS</div>
+      <div class="brand-name">Namu Models<br>Schools</div>
+      <div class="brand-sub">Academic Portal</div>
+    </div>
+    <nav class="navlist" id="navlist"></nav>
+    <div class="foot" id="connFoot">
+      <span class="dot" style="background:#999"></span><span id="connText">Checking connection…</span>
+    </div>
+  </aside>
+
+  <div id="main">
+    <div id="topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="hamburger" id="hamburgerBtn">☰</button>
+        <div>
+          <h2 id="pageTitle">Dashboard</h2>
+          <div class="sub" id="pageSub">Overview of the academic portal</div>
+        </div>
+      </div>
+      <div id="topbarRight"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+/* =========================================================================
+   NAMU MODELS SCHOOLS — ACADEMIC PORTAL
+   Single-file app. Firebase Firestore = persistent "memory" so data is
+   shared live across every device/browser once deployed (e.g. on Vercel).
+   ========================================================================= */
+
+/* ---------- Default academic structure ---------- */
+const DEFAULT_STRUCTURE = {
+  nursery: {
+    label: "Nursery",
+    classes: ["Nursery 1", "Nursery 2"],
+    subjects: ["Numeracy", "Literacy", "Phonics", "Rhymes & Poems", "Creative Play", "Health Habits"]
+  },
+  primary: {
+    label: "Primary",
+    classes: ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6"],
+    subjects: ["Mathematics", "English Studies", "Basic Science", "Social Studies", "CRK/IRK", "Agricultural Science", "Computer Studies", "Handwriting", "Physical & Health Education", "Hausa Language"]
+  },
+  secondary: {
+    label: "Secondary",
+    classes: ["JSS 1", "JSS 2", "JSS 3", "SS 1", "SS 2", "SS 3"],
+    subjects: ["Mathematics", "English Language", "Basic Science", "Social Studies", "Agricultural Science", "Business Studies", "Computer Studies", "CRK/IRK", "French", "Civic Education"]
+  }
+};
+const TERMS = ["First Term", "Second Term", "Third Term"];
+const SESSIONS = (() => {
+  const y = new Date().getFullYear();
+  const arr = [];
+  for (let i = y - 2; i <= y + 1; i++) arr.push(`${i}/${i + 1}`);
+  return arr;
+})();
+
+/* ---------- App state ---------- */
+const state = {
+  page: "dashboard",
+  db: null,
+  fsReady: false,
+  unsub: [],
+  structure: JSON.parse(JSON.stringify(DEFAULT_STRUCTURE)),
+  students: [],
+  scores: [],
+  settings: { pin: "1234", schoolName: "Namu Models Schools", address: "", motto: "" },
+  ui: {
+    activeSection: "nursery",
+    activeClass: null,
+    scoreTerm: TERMS[0],
+    scoreSession: SESSIONS[2],
+    scoreSubject: null,
+    reportStudentId: null,
+    reportTerm: TERMS[0],
+    reportSession: SESSIONS[2],
+    unlocked: false
+  }
+};
+
+/* ---------- Local persistence for Firebase config + PIN gate ---------- */
+const LS_CFG = "nms_portal_firebase_config";
+const LS_UNLOCK = "nms_portal_unlocked";
+
+function getSavedConfig() {
+  try { return JSON.parse(localStorage.getItem(LS_CFG) || "null"); } catch (e) { return null; }
+}
+function saveConfig(cfg) { localStorage.setItem(LS_CFG, JSON.stringify(cfg)); }
+
+/* ---------- Toast ---------- */
+function toast(msg, isErr) {
+  const root = document.getElementById("toastRoot");
+  const el = document.createElement("div");
+  el.className = "toast" + (isErr ? " err" : "");
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+/* ---------- Firebase init ---------- */
+function initFirebase(cfg) {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    state.db = firebase.firestore();
+    state.fsReady = true;
+    setConnStatus("ok", "Connected — live sync on");
+    attachListeners();
+  } catch (e) {
+    console.error(e);
+    setConnStatus("err", "Connection failed — check config");
+  }
+}
+function setConnStatus(kind, text) {
+  const dot = document.querySelector("#connFoot .dot");
+  const t = document.getElementById("connText");
+  t.textContent = text;
+  dot.style.background = kind === "ok" ? "#7CBB8E" : kind === "err" ? "#C96A57" : "#C89B3C";
+}
+
+function attachListeners() {
+  state.unsub.forEach(u => u());
+  state.unsub = [];
+
+  state.unsub.push(state.db.collection("students").onSnapshot(snap => {
+    state.students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, err => toast("Sync error (students): " + err.message, true)));
+
+  state.unsub.push(state.db.collection("scores").onSnapshot(snap => {
+    state.scores = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, err => toast("Sync error (scores): " + err.message, true)));
+
+  state.unsub.push(state.db.collection("meta").doc("structure").onSnapshot(doc => {
+    if (doc.exists) state.structure = doc.data().value;
+    else state.db.collection("meta").doc("structure").set({ value: state.structure });
+    render();
+  }));
+
+  state.unsub.push(state.db.collection("meta").doc("settings").onSnapshot(doc => {
+    if (doc.exists) state.settings = { ...state.settings, ...doc.data() };
+    else state.db.collection("meta").doc("settings").set(state.settings);
+    render();
+  }));
+}
+
+/* ---------- Data helpers ---------- */
+function studentsInClass(section, cls) {
+  return state.students.filter(s => s.section === section && s.className === cls)
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+}
+function scoreFor(studentId, subject, term, session) {
+  return state.scores.find(s => s.studentId === studentId && s.subject === subject && s.term === term && s.session === session);
+}
+function computeGrade(total) {
+  if (total === null || total === undefined || isNaN(total)) return { g: "-", label: "-", cls: "" };
+  if (total >= 70) return { g: "A", label: "Excellent", cls: "badge-green" };
+  if (total >= 60) return { g: "B", label: "Very Good", cls: "badge-green" };
+  if (total >= 50) return { g: "C", label: "Good", cls: "badge-gold" };
+  if (total >= 45) return { g: "D", label: "Pass", cls: "badge-gold" };
+  if (total >= 40) return { g: "E", label: "Weak Pass", cls: "badge-red" };
+  return { g: "F", label: "Fail", cls: "badge-red" };
+}
+function fmtNum(n) { return (n === null || n === undefined || n === "") ? "" : n; }
+
+/* ---------- Nav config ---------- */
+const NAV = [
+  { group: "Overview", items: [{ id: "dashboard", label: "Dashboard", icon: "◆" }] },
+  { group: "Records", items: [
+      { id: "students", label: "Students", icon: "◇" },
+      { id: "structure", label: "Classes & Subjects", icon: "▤" },
+      { id: "scores", label: "Enter Scores", icon: "✎" },
+      { id: "reports", label: "Report Sheets", icon: "▦" }
+  ]},
+  { group: "System", items: [
+      { id: "settings", label: "Settings", icon: "⚙" }
+  ]}
+];
+
+function renderNav() {
+  const nav = document.getElementById("navlist");
+  nav.innerHTML = "";
+  NAV.forEach(g => {
+    const lbl = document.createElement("div");
+    lbl.className = "navgroup-label";
+    lbl.textContent = g.group;
+    nav.appendChild(lbl);
+    g.items.forEach(it => {
+      const b = document.createElement("button");
+      b.className = "navitem" + (state.page === it.id ? " active" : "");
+      b.innerHTML = `<span>${it.icon}</span><span>${it.label}</span>`;
+      b.onclick = () => { state.page = it.id; document.getElementById("sidebar").classList.remove("open"); render(); };
+      nav.appendChild(b);
+    });
+  });
+}
+
+document.getElementById("hamburgerBtn").onclick = () => document.getElementById("sidebar").classList.toggle("open");
+
+/* ---------- PIN gate ---------- */
+function requireUnlock(actionLabel, cb) {
+  if (state.ui.unlocked) { cb(); return; }
+  openModal({
+    title: "Enter Staff PIN",
+    body: () => {
+      const wrap = document.createElement("div");
+      wrap.innerHTML = `
+        <p style="font-size:13px;color:var(--ink-600);margin-top:0;">Enter the staff PIN to ${actionLabel}.</p>
+        <div class="field"><label>PIN</label><input type="password" id="pinInput" inputmode="numeric" placeholder="••••"></div>
+        <div id="pinErr" style="color:var(--red-600); font-size:12.5px; display:none;">Incorrect PIN. Try again.</div>
+      `;
+      return wrap;
+    },
+    foot: (close) => {
+      const btn = document.createElement("button");
+      btn.className = "btn btn-primary"; btn.textContent = "Unlock";
+      btn.onclick = () => {
+        const val = document.getElementById("pinInput").value;
+        if (val === (state.settings.pin || "1234")) {
+          state.ui.unlocked = true;
+          close();
+          cb();
+        } else {
+          document.getElementById("pinErr").style.display = "block";
+        }
+      };
+      return [btn];
+    }
+  });
+}
+
+/* ---------- Modal helpers ---------- */
+function openModal({ title, body, foot }) {
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = "";
+  const backdrop = document.createElement("div");
+  backdrop.className = "modal-backdrop";
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  const head = document.createElement("div");
+  head.className = "modal-head";
+  head.innerHTML = `<h3 style="margin:0;font-size:16px;">${title}</h3>`;
+  const xBtn = document.createElement("button");
+  xBtn.className = "x-close"; xBtn.innerHTML = "&times;";
+  const close = () => { backdrop.remove(); };
+  xBtn.onclick = close;
+  head.appendChild(xBtn);
+  const bodyEl = document.createElement("div");
+  bodyEl.className = "modal-body";
+  bodyEl.appendChild(typeof body === "function" ? body(close) : body);
+  modal.appendChild(head);
+  modal.appendChild(bodyEl);
+  if (foot) {
+    const footEl = document.createElement("div");
+    footEl.className = "modal-foot";
+    (foot(close) || []).forEach(b => footEl.appendChild(b));
+    modal.appendChild(footEl);
+  }
+  backdrop.appendChild(modal);
+  backdrop.onclick = (e) => { if (e.target === backdrop) close(); };
+  root.appendChild(backdrop);
+  return close;
+}
+
+/* =========================================================================
+   PAGE RENDERERS
+   ========================================================================= */
+
+function render() {
+  renderNav();
+  const titleMap = {
+    dashboard: ["Dashboard", "Overview of the academic portal"],
+    students: ["Students", "Manage the student register across all sections"],
+    structure: ["Classes & Subjects", "Configure sections, classes and subjects"],
+    scores: ["Enter Scores", "Record continuous assessment and exam scores"],
+    reports: ["Report Sheets", "Generate a student's compiled report card"],
+    settings: ["Settings", "School details, staff PIN and database connection"]
+  };
+  const [t, s] = titleMap[state.page] || ["", ""];
+  document.getElementById("pageTitle").textContent = t;
+  document.getElementById("pageSub").textContent = s;
+
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+
+  if (!state.fsReady) { content.appendChild(renderSetupNotice()); return; }
+
+  const renderers = {
+    dashboard: renderDashboard,
+    students: renderStudents,
+    structure: renderStructure,
+    scores: renderScores,
+    reports: renderReports,
+    settings: renderSettings
+  };
+  content.appendChild((renderers[state.page] || renderDashboard)());
+}
+
+function renderSetupNotice() {
+  const d = document.createElement("div");
+  d.className = "card card-pad empty";
+  d.innerHTML = `<div class="seal-lg">NMS</div>
+    <h3 style="margin:6px 0 6px;">Connect the database</h3>
+    <p style="max-width:420px;margin:0 auto 16px;">Add your Firebase project details in Settings so records save live and stay in sync across every device.</p>`;
+  const btn = document.createElement("button");
+  btn.className = "btn btn-primary"; btn.textContent = "Go to Settings";
+  btn.onclick = () => { state.page = "settings"; render(); };
+  d.appendChild(btn);
+  return d;
+}
+
+/* ----- Dashboard ----- */
+function renderDashboard() {
+  const wrap = document.createElement("div");
+  const totalStudents = state.students.length;
+  const bySection = { nursery: 0, primary: 0, secondary: 0 };
+  state.students.forEach(s => { if (bySection[s.section] !== undefined) bySection[s.section]++; });
+  const totalScores = state.scores.length;
+  const totalSubjects = Object.values(state.structure).reduce((a, s) => a + s.subjects.length, 0);
+
+  const stats = [
+    { label: "Total Students", value: totalStudents },
+    { label: "Nursery", value: bySection.nursery },
+    { label: "Primary", value: bySection.primary },
+    { label: "Secondary", value: bySection.secondary }
+  ];
+
+  const statRow = document.createElement("div");
+  statRow.className = "grid-3";
+  statRow.style.gridTemplateColumns = "repeat(4,1fr)";
+  stats.forEach(st => {
+    const c = document.createElement("div");
+    c.className = "card card-pad";
+    c.innerHTML = `<div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-600);margin-bottom:6px;">${st.label}</div>
+      <div class="display" style="font-size:30px;font-weight:600;color:var(--green-800);">${st.value}</div>`;
+    statRow.appendChild(c);
+  });
+  wrap.appendChild(statRow);
+
+  const row2 = document.createElement("div");
+  row2.className = "grid-2";
+  row2.style.marginTop = "16px";
+
+  const secCard = document.createElement("div");
+  secCard.className = "card card-pad";
+  secCard.innerHTML = `<h3 style="margin-top:0;font-size:15px;">Sections at a glance</h3>`;
+  Object.entries(state.structure).forEach(([key, sec]) => {
+    const line = document.createElement("div");
+    line.style.cssText = "display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;";
+    line.innerHTML = `<span>${sec.label}</span><span class="mono" style="color:var(--ink-600);">${sec.classes.length} classes · ${sec.subjects.length} subjects</span>`;
+    secCard.appendChild(line);
+  });
+  row2.appendChild(secCard);
+
+  const infoCard = document.createElement("div");
+  infoCard.className = "card card-pad";
+  infoCard.innerHTML = `<h3 style="margin-top:0;font-size:15px;">This database, live</h3>
+    <p style="font-size:13.5px;color:var(--ink-600);line-height:1.6;">
+    ${totalScores} score${totalScores === 1 ? "" : "s"} recorded across ${totalSubjects} subject slots.
+    Every entry saves straight to the shared database, so a score entered by one teacher
+    appears instantly for anyone else with this portal open — on any device.</p>`;
+  row2.appendChild(infoCard);
+
+  wrap.appendChild(row2);
+  return wrap;
+}
+
+/* ----- Students ----- */
+function renderStudents() {
+  const wrap = document.createElement("div");
+
+  const tabs = document.createElement("div");
+  tabs.className = "section-tabs";
+  Object.entries(state.structure).forEach(([key, sec]) => {
+    const b = document.createElement("button");
+    b.className = "section-tab" + (state.ui.activeSection === key ? " active" : "");
+    b.textContent = sec.label;
+    b.onclick = () => { state.ui.activeSection = key; state.ui.activeClass = null; render(); };
+    tabs.appendChild(b);
+  });
+  wrap.appendChild(tabs);
+
+  const addBtn = document.createElement("button");
+  addBtn.className = "btn btn-primary no-print";
+  addBtn.style.marginBottom = "16px";
+  addBtn.textContent = "+ Add Student";
+  addBtn.onclick = () => requireUnlock("add a student", () => openStudentForm());
+  wrap.appendChild(addBtn);
+
+  const list = state.students.filter(s => s.section === state.ui.activeSection)
+    .sort((a, b) => (a.className || "").localeCompare(b.className || "") || (a.name || "").localeCompare(b.name || ""));
+
+  if (!list.length) {
+    const e = document.createElement("div");
+    e.className = "card empty";
+    e.innerHTML = `<div class="seal-lg">${state.structure[state.ui.activeSection].label[0]}</div>
+      <h3 style="margin:6px 0;">No students in ${state.structure[state.ui.activeSection].label} yet</h3>
+      <p>Add the first student to start building this section's register.</p>`;
+    wrap.appendChild(e);
+    return wrap;
+  }
+
+  const card = document.createElement("div");
+  card.className = "card";
+  const table = document.createElement("table");
+  table.innerHTML = `<thead><tr><th>Name</th><th>Class</th><th>Admission No.</th><th>Gender</th><th>Guardian Phone</th><th></th></tr></thead>`;
+  const tbody = document.createElement("tbody");
+  list.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td><b>${s.name || ""}</b></td><td>${s.className || ""}</td><td class="mono">${s.admissionNo || "—"}</td><td>${s.gender || "—"}</td><td class="mono">${s.guardianPhone || "—"}</td>`;
+    const actionTd = document.createElement("td");
+    actionTd.style.textAlign = "right";
+    const editBtn = document.createElement("button");
+    editBtn.className = "btn btn-outline btn-sm no-print"; editBtn.textContent = "Edit";
+    editBtn.onclick = () => requireUnlock("edit this student", () => openStudentForm(s));
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn btn-danger btn-sm no-print"; delBtn.textContent = "Delete";
+    delBtn.style.marginLeft = "6px";
+    delBtn.onclick = () => requireUnlock("delete this student", () => confirmDeleteStudent(s));
+    actionTd.appendChild(editBtn); actionTd.appendChild(delBtn);
+    tr.appendChild(actionTd);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  card.appendChild(table);
+  wrap.appendChild(card);
+  return wrap;
+}
+
+function openStudentForm(existing) {
+  const sec = state.ui.activeSection;
+  const classes = state.structure[sec].classes;
+  let formData = existing ? { ...existing } : { name: "", className: classes[0], admissionNo: "", gender: "Male", guardianPhone: "", section: sec };
+
+  openModal({
+    title: existing ? "Edit Student" : "Add Student",
+    body: () => {
+      const d = document.createElement("div");
+      d.innerHTML = `
+        <div class="field"><label>Full Name</label><input type="text" id="f_name" value="${formData.name || ""}"></div>
+        <div class="grid-2">
+          <div class="field"><label>Class</label>
+            <select id="f_class">${classes.map(c => `<option ${c === formData.className ? "selected" : ""}>${c}</option>`).join("")}</select>
+          </div>
+          <div class="field"><label>Gender</label>
+            <select id="f_gender"><option ${formData.gender === "Male" ? "selected" : ""}>Male</option><option ${formData.gender === "Female" ? "selected" : ""}>Female</option></select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Admission No.</label><input type="text" id="f_adm" value="${formData.admissionNo || ""}"></div>
+          <div class="field"><label>Guardian Phone</label><input type="tel" id="f_phone" value="${formData.guardianPhone || ""}"></div>
+        </div>
+      `;
+      return d;
+    },
+    foot: (close) => {
+      const save = document.createElement("button");
+      save.className = "btn btn-primary"; save.textContent = existing ? "Save Changes" : "Add Student";
+      save.onclick = async () => {
+        const payload = {
+          name: document.getElementById("f_name").value.trim(),
+          className: document.getElementById("f_class").value,
+          gender: document.getElementById("f_gender").value,
+          admissionNo: document.getElementById("f_adm").value.trim(),
+          guardianPhone: document.getElementById("f_phone").value.trim(),
+          section: sec
+        };
+        if (!payload.name) { toast("Enter the student's name", true); return; }
+        try {
+          if (existing) await state.db.collection("students").doc(existing.id).update(payload);
+          else await state.db.collection("students").add(payload);
+          toast(existing ? "Student updated" : "Student added");
+          close();
+        } catch (e) { toast("Save failed: " + e.message, true); }
+      };
+      return [save];
+    }
+  });
+}
+
+function confirmDeleteStudent(s) {
+  openModal({
+    title: "Delete Student",
+    body: () => {
+      const d = document.createElement("div");
+      d.innerHTML = `<p>Remove <b>${s.name}</b> from the register? Their recorded scores will remain but won't be linked to a visible student.</p>`;
+      return d;
+    },
+    foot: (close) => {
+      const del = document.createElement("button");
+      del.className = "btn btn-danger"; del.textContent = "Delete";
+      del.onclick = async () => {
+        try { await state.db.collection("students").doc(s.id).delete(); toast("Student deleted"); close(); }
+        catch (e) { toast("Delete failed: " + e.message, true); }
+      };
+      return [del];
+    }
+  });
+}
+
+/* ----- Classes & Subjects (structure) ----- */
+function renderStructure() {
+  const wrap = document.createElement("div");
+  const tabs = document.createElement("div");
+  tabs.className = "section-tabs";
+  Object.entries(state.structure).forEach(([key, sec]) => {
+    const b = document.createElement("button");
+    b.className = "section-tab" + (state.ui.activeSection === key ? " active" : "");
+    b.textContent = sec.label;
+    b.onclick = () => { state.ui.activeSection = key; render(); };
+    tabs.appendChild(b);
+  });
+  wrap.appendChild(tabs);
+
+  const sec = state.structure[state.ui.activeSection];
+  const row = document.createElement("div");
+  row.className = "grid-2";
+
+  // Classes card
+  const classCard = document.createElement("div");
+  classCard.className = "card card-pad";
+  classCard.innerHTML = `<h3 style="margin-top:0;font-size:15px;">Classes in ${sec.label}</h3>`;
+  const classGrid = document.createElement("div");
+  classGrid.className = "chip-row";
+  sec.classes.forEach(c => {
+    const count = studentsInClass(state.ui.activeSection, c).length;
+    const chip = document.createElement("div");
+    chip.className = "class-chip";
+    chip.innerHTML = `<div class="cname">${c}</div><div class="ccount">${count} student${count === 1 ? "" : "s"}</div>`;
+    classGrid.appendChild(chip);
+  });
+  classCard.appendChild(classGrid);
+  const addClassRow = document.createElement("div");
+  addClassRow.style.cssText = "display:flex;gap:8px;";
+  addClassRow.innerHTML = `<input type="text" id="newClassInput" placeholder="e.g. Primary 7">`;
+  const addClassBtn = document.createElement("button");
+  addClassBtn.className = "btn btn-outline btn-sm"; addClassBtn.textContent = "Add Class";
+  addClassBtn.onclick = () => requireUnlock("add a class", () => {
+    const val = document.getElementById("newClassInput").value.trim();
+    if (!val) return;
+    if (sec.classes.includes(val)) { toast("That class already exists", true); return; }
+    sec.classes.push(val);
+    persistStructure();
+  });
+  addClassRow.appendChild(addClassBtn);
+  classCard.appendChild(addClassRow);
+  row.appendChild(classCard);
+
+  // Subjects card
+  const subCard = document.createElement("div");
+  subCard.className = "card card-pad";
+  subCard.innerHTML = `<h3 style="margin-top:0;font-size:15px;">Subjects in ${sec.label}</h3>`;
+  const pillWrap = document.createElement("div");
+  sec.subjects.forEach((subj, idx) => {
+    const pill = document.createElement("span");
+    pill.className = "subject-pill";
+    pill.innerHTML = `<span>${subj}</span>`;
+    const rm = document.createElement("button");
+    rm.innerHTML = "&times;";
+    rm.title = "Remove subject";
+    rm.onclick = () => requireUnlock("remove a subject", () => {
+      sec.subjects.splice(idx, 1);
+      persistStructure();
+    });
+    pill.appendChild(rm);
+    pillWrap.appendChild(pill);
+  });
+  subCard.appendChild(pillWrap);
+  const addSubRow = document.createElement("div");
+  addSubRow.style.cssText = "display:flex;gap:8px;margin-top:10px;";
+  addSubRow.innerHTML = `<input type="text" id="newSubjectInput" placeholder="e.g. French">`;
+  const addSubBtn = document.createElement("button");
+  addSubBtn.className = "btn btn-outline btn-sm"; addSubBtn.textContent = "Add Subject";
+  addSubBtn.onclick = () => requireUnlock("add a subject", () => {
+    const val = document.getElementById("newSubjectInput").value.trim();
+    if (!val) return;
+    if (sec.subjects.includes(val)) { toast("That subject already exists", true); return; }
+    sec.subjects.push(val);
+    persistStructure();
+  });
+  addSubRow.appendChild(addSubBtn);
+  subCard.appendChild(addSubRow);
+  row.appendChild(subCard);
+
+  wrap.appendChild(row);
+  return wrap;
+}
+
+async function persistStructure() {
+  try {
+    await state.db.collection("meta").doc("structure").set({ value: state.structure });
+    toast("Saved");
+  } catch (e) { toast("Save failed: " + e.message, true); }
+}
+
+/* ----- Enter Scores ----- */
+function renderScores() {
+  const wrap = document.createElement("div");
+  const tabs = document.createElement("div");
+  tabs.className = "section-tabs";
+  Object.entries(state.structure).forEach(([key, sec]) => {
+    const b = document.createElement("button");
+    b.className = "section-tab" + (state.ui.activeSection === key ? " active" : "");
+    b.textContent = sec.label;
+    b.onclick = () => { state.ui.activeSection = key; state.ui.activeClass = null; state.ui.scoreSubject = null; render(); };
+    tabs.appendChild(b);
+  });
+  wrap.appendChild(tabs);
+
+  const sec = state.structure[state.ui.activeSection];
+  if (!state.ui.activeClass) state.ui.activeClass = sec.classes[0];
+  if (!state.ui.scoreSubject) state.ui.scoreSubject = sec.subjects[0];
+
+  const controls = document.createElement("div");
+  controls.className = "card card-pad";
+  controls.style.marginBottom = "16px";
+  controls.innerHTML = `<div class="grid-3" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+    <div class="field"><label>Class</label><select id="scClass">${sec.classes.map(c => `<option ${c === state.ui.activeClass ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+    <div class="field"><label>Subject</label><select id="scSubject">${sec.subjects.map(s => `<option ${s === state.ui.scoreSubject ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+    <div class="field"><label>Term</label><select id="scTerm">${TERMS.map(t => `<option ${t === state.ui.scoreTerm ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Session</label><select id="scSession">${SESSIONS.map(s => `<option ${s === state.ui.scoreSession ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+  </div>`;
+  wrap.appendChild(controls);
+  setTimeout(() => {
+    document.getElementById("scClass").onchange = e => { state.ui.activeClass = e.target.value; render(); };
+    document.getElementById("scSubject").onchange = e => { state.ui.scoreSubject = e.target.value; render(); };
+    document.getElementById("scTerm").onchange = e => { state.ui.scoreTerm = e.target.value; render(); };
+    document.getElementById("scSession").onchange = e => { state.ui.scoreSession = e.target.value; render(); };
+  });
+
+  const roster = studentsInClass(state.ui.activeSection, state.ui.activeClass);
+  if (!roster.length) {
+    const e = document.createElement("div");
+    e.className = "card empty";
+    e.innerHTML = `<h3 style="margin:6px 0;">No students in ${state.ui.activeClass}</h3><p>Add students to this class first.</p>`;
+    wrap.appendChild(e);
+    return wrap;
+  }
+
+  const card = document.createElement("div");
+  card.className = "card";
+  const table = document.createElement("table");
+  table.innerHTML = `<thead><tr><th>Student</th><th style="text-align:center;">CA1 <span class="mono" style="font-weight:400;">/20</span></th><th style="text-align:center;">CA2 <span class="mono" style="font-weight:400;">/20</span></th><th style="text-align:center;">Exam <span class="mono" style="font-weight:400;">/60</span></th><th style="text-align:center;">Total</th><th style="text-align:center;">Grade</th><th></th></tr></thead>`;
+  const tbody = document.createElement("tbody");
+
+  roster.forEach(stu => {
+    const existing = scoreFor(stu.id, state.ui.scoreSubject, state.ui.scoreTerm, state.ui.scoreSession);
+    const tr = document.createElement("tr");
+    const total = existing ? (Number(existing.ca1 || 0) + Number(existing.ca2 || 0) + Number(existing.exam || 0)) : null;
+    const grade = computeGrade(total);
+    tr.innerHTML = `
+      <td><b>${stu.name}</b></td>
+      <td style="text-align:center;"><input type="number" min="0" max="20" data-field="ca1" data-sid="${stu.id}" value="${fmtNum(existing ? existing.ca1 : "")}"></td>
+      <td style="text-align:center;"><input type="number" min="0" max="20" data-field="ca2" data-sid="${stu.id}" value="${fmtNum(existing ? existing.ca2 : "")}"></td>
+      <td style="text-align:center;"><input type="number" min="0" max="60" data-field="exam" data-sid="${stu.id}" value="${fmtNum(existing ? existing.exam : "")}"></td>
+      <td style="text-align:center;" class="mono" data-total="${stu.id}">${total === null ? "—" : total}</td>
+      <td style="text-align:center;" data-grade="${stu.id}">${total === null ? "" : `<span class="badge ${grade.cls}">${grade.g}</span>`}</td>
+      <td style="text-align:right;"><button class="btn btn-primary btn-sm no-print" data-save="${stu.id}">Save</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  card.appendChild(table);
+  wrap.appendChild(card);
+
+  setTimeout(() => {
+    tbody.querySelectorAll("input[data-field]").forEach(inp => {
+      inp.addEventListener("input", () => {
+        const sid = inp.dataset.sid;
+        const row = inp.closest("tr");
+        const ca1 = Number(row.querySelector(`[data-field=ca1][data-sid="${sid}"]`).value || 0);
+        const ca2 = Number(row.querySelector(`[data-field=ca2][data-sid="${sid}"]`).value || 0);
+        const exam = Number(row.querySelector(`[data-field=exam][data-sid="${sid}"]`).value || 0);
+        const total = ca1 + ca2 + exam;
+        const grade = computeGrade(total);
+        row.querySelector(`[data-total="${sid}"]`).textContent = total;
+        row.querySelector(`[data-grade="${sid}"]`).innerHTML = `<span class="badge ${grade.cls}">${grade.g}</span>`;
+      });
+    });
+    tbody.querySelectorAll("[data-save]").forEach(btn => {
+      btn.onclick = () => requireUnlock("save scores", async () => {
+        const sid = btn.dataset.save;
+        const row = btn.closest("tr");
+        const ca1 = Number(row.querySelector(`[data-field=ca1][data-sid="${sid}"]`).value || 0);
+        const ca2 = Number(row.querySelector(`[data-field=ca2][data-sid="${sid}"]`).value || 0);
+        const exam = Number(row.querySelector(`[data-field=exam][data-sid="${sid}"]`).value || 0);
+        const existing = scoreFor(sid, state.ui.scoreSubject, state.ui.scoreTerm, state.ui.scoreSession);
+        const payload = {
+          studentId: sid, subject: state.ui.scoreSubject, term: state.ui.scoreTerm, session: state.ui.scoreSession,
+          section: state.ui.activeSection, className: state.ui.activeClass, ca1, ca2, exam
+        };
+        try {
+          if (existing) await state.db.collection("scores").doc(existing.id).update(payload);
+          else await state.db.collection("scores").add(payload);
+          toast("Score saved");
+        } catch (e) { toast("Save failed: " + e.message, true); }
+      });
+    });
+  });
+
+  return wrap;
+}
+
+/* ----- Report Sheets ----- */
+function renderReports() {
+  const wrap = document.createElement("div");
+
+  const controls = document.createElement("div");
+  controls.className = "card card-pad no-print";
+  controls.style.marginBottom = "18px";
+  const allStudents = [...state.students].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  controls.innerHTML = `<div class="grid-3">
+    <div class="field"><label>Student</label>
+      <select id="repStudent">
+        <option value="">Select a student…</option>
+        ${allStudents.map(s => `<option value="${s.id}" ${s.id === state.ui.reportStudentId ? "selected" : ""}>${s.name} — ${s.className}</option>`).join("")}
+      </select>
+    </div>
+    <div class="field"><label>Term</label><select id="repTerm">${TERMS.map(t => `<option ${t === state.ui.reportTerm ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label>Session</label><select id="repSession">${SESSIONS.map(s => `<option ${s === state.ui.reportSession ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+  </div>`;
+  wrap.appendChild(controls);
+  setTimeout(() => {
+    document.getElementById("repStudent").onchange = e => { state.ui.reportStudentId = e.target.value; render(); };
+    document.getElementById("repTerm").onchange = e => { state.ui.reportTerm = e.target.value; render(); };
+    document.getElementById("repSession").onchange = e => { state.ui.reportSession = e.target.value; render(); };
+  });
+
+  const stu = state.students.find(s => s.id === state.ui.reportStudentId);
+  if (!stu) {
+    const e = document.createElement("div");
+    e.className = "card empty";
+    e.innerHTML = `<div class="seal-lg">NMS</div><h3 style="margin:6px 0;">Choose a student</h3><p>Pick a student above to view or print their report sheet.</p>`;
+    wrap.appendChild(e);
+    return wrap;
+  }
+
+  const sec = state.structure[stu.section];
+  const rows = sec.subjects.map(subj => {
+    const sc = scoreFor(stu.id, subj, state.ui.reportTerm, state.ui.reportSession);
+    const total = sc ? (Number(sc.ca1 || 0) + Number(sc.ca2 || 0) + Number(sc.exam || 0)) : null;
+    return { subj, sc, total, grade: computeGrade(total) };
+  });
+  const scored = rows.filter(r => r.total !== null);
+  const avg = scored.length ? (scored.reduce((a, r) => a + r.total, 0) / scored.length) : null;
+  const overallGrade = computeGrade(avg === null ? null : Math.round(avg));
+
+  const sheet = document.createElement("div");
+  sheet.className = "report-sheet";
+  sheet.innerHTML = `
+    <div class="rs-head">
+      <div>
+        <h1>${state.settings.schoolName || "Namu Models Schools"}</h1>
+        <div class="rs-sub">${state.ui.reportTerm} · ${state.ui.reportSession} Report Sheet</div>
+      </div>
+      <div class="seal">NMS</div>
+    </div>
+    <div class="rs-body">
+      <div class="rs-meta">
+        <div><span>Student</span><b>${stu.name}</b></div>
+        <div><span>Class</span><b>${stu.className}</b></div>
+        <div><span>Admission No.</span><b>${stu.admissionNo || "—"}</b></div>
+        <div><span>Section</span><b>${sec.label}</b></div>
+      </div>
+      <table>
+        <thead><tr><th>Subject</th><th style="text-align:center;">CA1</th><th style="text-align:center;">CA2</th><th style="text-align:center;">Exam</th><th style="text-align:center;">Total</th><th style="text-align:center;">Grade</th><th>Remark</th></tr></thead>
+        <tbody>
+          ${rows.map(r => `<tr>
+            <td><b>${r.subj}</b></td>
+            <td style="text-align:center;" class="mono">${r.sc ? fmtNum(r.sc.ca1) : "—"}</td>
+            <td style="text-align:center;" class="mono">${r.sc ? fmtNum(r.sc.ca2) : "—"}</td>
+            <td style="text-align:center;" class="mono">${r.sc ? fmtNum(r.sc.exam) : "—"}</td>
+            <td style="text-align:center;" class="mono"><b>${r.total === null ? "—" : r.total}</b></td>
+            <td style="text-align:center;">${r.total === null ? "—" : `<span class="badge ${r.grade.cls}">${r.grade.g}</span>`}</td>
+            <td>${r.total === null ? "—" : r.grade.label}</td>
+          </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="rs-foot">
+        <div>Subjects scored: <b>${scored.length}</b> / ${rows.length}</div>
+        <div>Average: <b>${avg === null ? "—" : avg.toFixed(1)}</b></div>
+        <div>Overall Grade: <b>${overallGrade.g}</b> ${overallGrade.g !== "-" ? `— ${overallGrade.label}` : ""}</div>
+      </div>
+      <div class="grade-key">
+        <span><b>A</b> 70–100 Excellent</span><span><b>B</b> 60–69 Very Good</span><span><b>C</b> 50–59 Good</span>
+        <span><b>D</b> 45–49 Pass</span><span><b>E</b> 40–44 Weak Pass</span><span><b>F</b> 0–39 Fail</span>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(sheet);
+
+  const printBtn = document.createElement("button");
+  printBtn.className = "btn btn-gold no-print";
+  printBtn.style.marginTop = "16px";
+  printBtn.textContent = "Print / Save as PDF";
+  printBtn.onclick = () => window.print();
+  wrap.appendChild(printBtn);
+
+  return wrap;
+}
+
+/* ----- Settings ----- */
+function renderSettings() {
+  const wrap = document.createElement("div");
+  const row = document.createElement("div");
+  row.className = "grid-2";
+
+  const schoolCard = document.createElement("div");
+  schoolCard.className = "card card-pad";
+  schoolCard.innerHTML = `<h3 style="margin-top:0;font-size:15px;">School Details</h3>
+    <div class="field"><label>School Name</label><input type="text" id="stName" value="${state.settings.schoolName || ""}"></div>
+    <div class="field"><label>Address</label><input type="text" id="stAddr" value="${state.settings.address || ""}"></div>
+    <div class="field"><label>Staff PIN (for edits)</label><input type="password" id="stPin" value="${state.settings.pin || ""}"></div>`;
+  const saveSchoolBtn = document.createElement("button");
+  saveSchoolBtn.className = "btn btn-primary"; saveSchoolBtn.textContent = "Save Details";
+  saveSchoolBtn.onclick = () => requireUnlock("update school settings", async () => {
+    const payload = {
+      schoolName: document.getElementById("stName").value.trim() || "Namu Models Schools",
+      address: document.getElementById("stAddr").value.trim(),
+      pin: document.getElementById("stPin").value.trim() || "1234"
+    };
+    try { await state.db.collection("meta").doc("settings").set(payload); toast("Settings saved"); }
+    catch (e) { toast("Save failed: " + e.message, true); }
+  });
+  schoolCard.appendChild(saveSchoolBtn);
+  row.appendChild(schoolCard);
+
+  const dbCard = document.createElement("div");
+  dbCard.className = "card card-pad";
+  dbCard.innerHTML = `<h3 style="margin-top:0;font-size:15px;">Database Connection</h3>
+    <p style="font-size:12.5px;color:var(--ink-600);">This portal is connected to a Firebase project. To move it to a different project, update the config in the code (or paste new details below) — every device using this portal shares the same live data.</p>
+    <div class="field"><label>Firebase Config (JSON)</label><textarea id="fbConfig" rows="6" class="mono">${JSON.stringify(getSavedConfig() || {}, null, 2)}</textarea></div>`;
+  const saveDbBtn = document.createElement("button");
+  saveDbBtn.className = "btn btn-outline"; saveDbBtn.textContent = "Reconnect Database";
+  saveDbBtn.onclick = () => requireUnlock("change the database connection", () => {
+    try {
+      const cfg = JSON.parse(document.getElementById("fbConfig").value);
+      saveConfig(cfg);
+      toast("Reconnecting…");
+      setTimeout(() => location.reload(), 600);
+    } catch (e) { toast("Invalid JSON config", true); }
+  });
+  dbCard.appendChild(saveDbBtn);
+  row.appendChild(dbCard);
+
+  wrap.appendChild(row);
+  return wrap;
+}
+
+/* =========================================================================
+   FIREBASE CONFIG BOOTSTRAP
+   ========================================================================= */
+function bootstrap() {
+  const saved = getSavedConfig();
+  if (saved && saved.apiKey) {
+    initFirebase(saved);
+    render();
+  } else {
+    setConnStatus("warn", "Not connected");
+    render();
+    // First-run: prompt for Firebase config
+    openModal({
+      title: "Connect the School Database",
+      body: () => {
+        const d = document.createElement("div");
+        d.innerHTML = `
+          <p style="font-size:13px;color:var(--ink-600);margin-top:0;">
+          Paste your Firebase project config below. This makes every student, score and
+          report sheet save live — shared across every device that opens this portal.
+          Create a free project at <span class="mono">firebase.google.com</span>, enable
+          <b>Firestore Database</b>, then copy the config from Project Settings.
+          </p>
+          <div class="field"><label>Firebase Config (JSON)</label>
+            <textarea id="firstConfig" rows="8" class="mono" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "projectId": "...",
+  "storageBucket": "...",
+  "messagingSenderId": "...",
+  "appId": "..."
+}'></textarea>
+          </div>
+        `;
+        return d;
+      },
+      foot: (close) => {
+        const btn = document.createElement("button");
+        btn.className = "btn btn-primary"; btn.textContent = "Connect";
+        btn.onclick = () => {
+          try {
+            const cfg = JSON.parse(document.getElementById("firstConfig").value);
+            saveConfig(cfg);
+            close();
+            initFirebase(cfg);
+            render();
+          } catch (e) { toast("Paste a valid Firebase config JSON", true); }
+        };
+        return [btn];
+      }
+    });
+  }
+}
+
+bootstrap();
+</script>
+</body>
+</html>
